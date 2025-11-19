@@ -109,15 +109,18 @@ TOP_K = 3                                          # Number of chunks to retriev
 ### Recommended Testing Configurations
 
 **1. Small Dataset (Fast Testing):**
+
 - `SUBSET_SIZE = 100`
 - `TOP_K = 2`
 
 **2. Larger Context Window:**
+
 - `CHUNK_SIZE = 2000`
 - `CHUNK_OVERLAP = 200`
 - `TOP_K = 5`
 
 **3. More Precise Retrieval:**
+
 - `SUBSET_SIZE = 200`
 - `TOP_K = 1` (only the best match)
 
