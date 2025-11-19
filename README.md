@@ -90,6 +90,37 @@ Since this system is trained on a small subset of early cinema (approx. 1901–1
 - **Short/Abstract Plots:** "Describe the movie _The Martyred Presidents_."
   - _Expected Behavior:_ Should retrieve the very short, descriptive plot about the two-shot film.
 
+## Configuration & Testing
+
+You can modify the following parameters in `rag.py` to experiment with different settings:
+
+### Configurable Parameters (Lines 18-24)
+
+```python
+MODEL_NAME = "google_genai:gemini-3-pro-preview"  # LLM model to use
+EMBEDDING_MODEL = "models/embedding-001"           # Embedding model
+DATASET_PATH = "./wiki_movie_plots_deduped.csv"    # Path to dataset
+SUBSET_SIZE = 500                                  # Number of movies to load
+CHUNK_SIZE = 1500                                  # Characters per chunk (~300 words)
+CHUNK_OVERLAP = 150                                # Overlap between chunks
+TOP_K = 3                                          # Number of chunks to retrieve
+```
+
+### Recommended Testing Configurations
+
+**1. Small Dataset (Fast Testing):**
+- `SUBSET_SIZE = 100`
+- `TOP_K = 2`
+
+**2. Larger Context Window:**
+- `CHUNK_SIZE = 2000`
+- `CHUNK_OVERLAP = 200`
+- `TOP_K = 5`
+
+**3. More Precise Retrieval:**
+- `SUBSET_SIZE = 200`
+- `TOP_K = 1` (only the best match)
+
 ## Project Structure
 
 - `rag.py`: Main application script containing the RAG pipeline.
