@@ -14,8 +14,8 @@ Follow these steps to set up and run the project locally.
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd "Snapdrum Assignment"
+git clone https://github.com/Chanaka-Prasanna/Movie-Plots-RAG.git
+cd "Movie-Plots-RAG"
 ```
 
 ### 2. Create and Activate a Virtual Environment
@@ -50,13 +50,22 @@ Create a `.env` file in the root directory and add your Google API Key:
 GOOGLE_API_KEY=your_actual_api_key_here
 ```
 
+Read this article for help: https://ai.google.dev/gemini-api/docs/api-key#import-projects
+
 ### 5. Run the Application
 
 ```bash
 python rag.py
 ```
 
-The system will initialize, load the dataset, build the vector index, and then prompt you for questions.
+The system will initialize, load the dataset, build the vector index, and then enter an interactive mode.
+
+**Using the Interactive Terminal:**
+
+- The application will continuously prompt you to enter movie-related questions
+- You can ask as many questions as you want in a single session
+- Type `quit` to end the session and close the application
+- Each query returns a structured JSON response with the answer, contexts used, and reasoning
 
 ## Sample Questions & Edge Cases
 

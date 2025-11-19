@@ -8,14 +8,14 @@ from langchain_community.vectorstores import FAISS
 from langchain_community.docstore.in_memory import InMemoryDocstore
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pydantic import BaseModel, Field
+from typing import List
 import faiss
 
 # Load environment variables
 load_dotenv()
 
 # --- Configuration ---
-# Using a standard Gemini model. 
-# Ensure GOOGLE_API_KEY is set in your .env file.
 MODEL_NAME = "google_genai:gemini-3-pro-preview" 
 EMBEDDING_MODEL = "models/embedding-001"
 DATASET_PATH = "./wiki_movie_plots_deduped.csv"
@@ -23,6 +23,13 @@ SUBSET_SIZE = 500  # Number of rows to load
 CHUNK_SIZE = 1500  # Approx 300 words
 CHUNK_OVERLAP = 150
 TOP_K = 3
+
+# --- Structured Output Schema ---
+class RAGResponse(BaseModel):
+    """Structured response from the RAG system."""
+    answer: str = Field(description="The natural language answer to the question")
+    contexts: List[str] = Field(description="List of plot snippets used to answer")
+    reasoning: str = Field(description="Explanation of how the answer was derived")
 
 def main():
     print("Initializing RAG system...")
@@ -86,6 +93,9 @@ def main():
     print("Vector store ready.")
 
     # 5. Retrieval & Generation Logic
+    # Create structured output LLM
+    structured_llm = llm.with_structured_output(RAGResponse)
+    
     def query_rag(query_text):
         print(f"\nQuerying: {query_text}")
         
@@ -100,60 +110,33 @@ def main():
         
         context_str = "\n\n".join(context_list)
         
-        # Generate Answer
+        # Generate Answer with Structured Output
         system_prompt = """You are a helpful movie expert assistant. 
-Use the provided context to answer the user's question.
-If the answer is not in the context, say you don't know based on the available data.
-
-Output strictly valid JSON with the following keys:
-- "answer": The natural language answer.
-- "contexts": A list of the specific plot snippets used to answer.
-- "reasoning": A brief explanation of how you derived the answer from the context.
-"""
-        
+            Use the provided context to answer the user's question.
+            If the answer is not in the context, say you don't know based on the available data.
+            
+            Provide:
+            - answer: The natural language answer
+            - contexts: List of specific plot snippets used
+            - reasoning: Brief explanation of how you derived the answer
+            """
+                    
         user_prompt = f"""Context:
-{context_str}
+            {context_str}
 
-Question: 
-{query_text}
-"""
+            Question: 
+            {query_text}
+            """
         
         messages = [
             ("system", system_prompt),
             ("human", user_prompt),
         ]
         
-        response = llm.invoke(messages)
+        response = structured_llm.invoke(messages)
         
-        # Parse JSON
-        try:
-            content = response.content
-            if isinstance(content, list):
-                # Handle list content (e.g. from some Gemini versions)
-                text_parts = []
-                for part in content:
-                    if isinstance(part, str):
-                        text_parts.append(part)
-                    elif isinstance(part, dict) and 'text' in part:
-                        text_parts.append(part['text'])
-                content = "".join(text_parts)
-            
-            content = content.strip()
-            # Clean up markdown code blocks if present
-            if content.startswith("```json"):
-                content = content[7:]
-            if content.endswith("```"):
-                content = content[:-3]
-            
-            result_json = json.loads(content.strip())
-            return result_json
-        except json.JSONDecodeError:
-            # Fallback if JSON parsing fails
-            return {
-                "answer": response.content,
-                "contexts": [d.page_content[:100] + "..." for d in retrieved_docs],
-                "reasoning": "Could not parse structured JSON response."
-            }
+        # Convert Pydantic model to dict for display
+        return response.model_dump()
 
     # Interactive Loop or Example
     while True:
