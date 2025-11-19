@@ -1,0 +1,8 @@
+langchain 
+langchain-text-splitters 
+langchain-community 
+python-dotenv
+langchain-google-genai
+faiss-cpu
+pandas
+
